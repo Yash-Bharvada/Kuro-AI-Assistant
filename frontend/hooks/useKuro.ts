@@ -21,6 +21,14 @@ export function useKuro(): UseKuroReturn {
     const [rawTranscript, setRawTranscript] = useState("");
     const [error, setError] = useState<string | null>(null);
 
+    const errorRef = useRef<string | null>(null);
+
+    const isListeningRef = useRef(false);
+
+    useEffect(() => {
+        isListeningRef.current = isListening;
+    }, [isListening]);
+
     const recognitionRef = useRef<any>(null);
     const synthRef = useRef<SpeechSynthesis | null>(null);
     const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -137,6 +145,11 @@ export function useKuro(): UseKuroReturn {
     const start = useCallback(() => {
         if (isSpeaking) {
             cancelSpeech(); // Auto-stop speech if mic clicked
+        }
+
+        if (isListeningRef.current) {
+            console.log("🎤 Already listening, skipping start()");
+            return;
         }
 
         if (recognitionRef.current) {
